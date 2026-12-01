@@ -149,8 +149,7 @@ gulp.task('remove_version_folder', gulp.series(gulp.series('move_vsts_task_sdk',
 }));
 
 gulp.task('get_storebroker', function(done) {
-    git.clone('https://github.com/microsoft/StoreBroker', {args: '--branch v2 --single-branch ./lib/ps_modules/StoreBroker'});
-    done()
+    git.clone('https://github.com/microsoft/StoreBroker', {args: '--branch v2 --single-branch ./lib/ps_modules/StoreBroker'}, done);
 });
 
 async function downloadZipFile(url, outputPath)
