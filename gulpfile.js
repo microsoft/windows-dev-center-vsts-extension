@@ -135,17 +135,17 @@ gulp.task('move_vsts_task_sdk', gulp.series('get_vsts_task_sdk', function() {
 }));
 
 gulp.task('get_ado_azurehelper_sdk', function(gulpCallBack) {
-    saveModuleWithFeedFallback('AdoAzureHelper', '1.0.12', './lib/ps_modules', gulpCallBack);
+    saveModuleWithFeedFallback('AdoAzureHelper', '1.0.13', './lib/ps_modules', gulpCallBack);
 });
 
 gulp.task('move_ado_azurehelper_sdk', gulp.series('get_ado_azurehelper_sdk', function() {
     var VstsSdkPath = __dirname + "/lib/ps_modules/AdoAzureHelper"
-    return gulp.src([VstsSdkPath + "/1.0.12/**/*"])
+    return gulp.src([VstsSdkPath + "/1.0.13/**/*"])
         .pipe(gulp.dest(VstsSdkPath));
 }));
 
 gulp.task('remove_version_folder', gulp.series(gulp.series('move_vsts_task_sdk', 'move_ado_azurehelper_sdk'), function() {
-    return del([__dirname + '/lib/ps_modules/VstsTaskSdk/0.21.0', __dirname + '/lib/ps_modules/AdoAzureHelper/1.0.12']);
+    return del([__dirname + '/lib/ps_modules/VstsTaskSdk/0.21.0', __dirname + '/lib/ps_modules/AdoAzureHelper/1.0.13']);
 }));
 
 gulp.task('get_storebroker', function(done) {
