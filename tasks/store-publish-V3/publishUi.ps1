@@ -90,7 +90,22 @@ try
         $sendX5C = $false
     }
 
-    $aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource $sendX5C $useMSAL).access_token
+    $aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource -useMSAL $useMSAL -sendX5C $sendX5C).access_token
+
+    # Log only the token lifetime (never the token) so 401 failures can be checked against token expiry.
+    try
+    {
+        $payload = $aadAccessToken.Split('.')[1].Replace('-', '+').Replace('_', '/')
+        $payload += '=' * ((4 - $payload.Length % 4) % 4)
+        $claims = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($payload)) | ConvertFrom-Json
+        $issuedAt = [DateTimeOffset]::FromUnixTimeSeconds($claims.iat).UtcDateTime
+        $expiresAt = [DateTimeOffset]::FromUnixTimeSeconds($claims.exp).UtcDateTime
+        Write-Output ("Access token issued {0:yyyy-MM-dd HH:mm:ss} UTC, expires {1:yyyy-MM-dd HH:mm:ss} UTC ({2:0} minutes)" -f $issuedAt, $expiresAt, ($expiresAt - $issuedAt).TotalMinutes)
+    }
+    catch
+    {
+        Write-Output "Could not read the access token issue and expiry times."
+    }
 
     $commonParams = @{
         'AppId' = $appId
@@ -291,7 +306,7 @@ try
                 try
                 {
                     # Refresh AccessToken before polling
-                    $commonParams['AccessToken'] = (Get-AzureRMAccessToken $endPointObj $endpointId $resource).access_token
+                    $commonParams['AccessToken'] = (Get-AzureRMAccessToken $endPointObj $endpointId $resource -useMSAL $useMSAL -sendX5C $sendX5C).access_token
                     if (-not $(Watch-ExistingSubmission @commonParams -SubmissionId $submissionId -TargetPublishMode $targetPublishMode))
                     {
                         throw $("The submission $submissionId didn't reach the publishing state.$([Environment]::NewLine)" + `

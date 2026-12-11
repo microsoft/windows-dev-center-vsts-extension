@@ -44,7 +44,7 @@ if (($endPointObj.Auth.Scheme -eq 'WorkloadIdentityFederation') -or ($endPointOb
     $sendX5C = $false
 }
 
-$aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource $sendX5C $useMSAL).access_token
+$aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource -useMSAL $useMSAL -sendX5C $sendX5C).access_token
 
 // Saving access token to output txt file to be used later by other integration tests
 Set-Content -Path "./output.txt" -Value $aadAccessToken

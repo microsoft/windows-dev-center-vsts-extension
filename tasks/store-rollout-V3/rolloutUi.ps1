@@ -59,7 +59,7 @@ try
         $sendX5C = $false
     }
 
-    $aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource $sendX5C $useMSAL).access_token
+    $aadAccessToken = (Get-AzureRMAccessToken $endPointObj $endpointId $resource -useMSAL $useMSAL -sendX5C $sendX5C).access_token
 
     $taskParams = @{
         'AppId' = $appId
